@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import ProductItem from "./ProductItem";
 
-export default function ProductList({ products, updateQuantity }) {
+export default function ProductList({ products, updateQuantity, addToCart }) {
   const [filter, setFilter] = useState("All");
-
   const categories = ["All", ...new Set(products.map((p) => p.category))];
 
-  const filtered = filter === "All" ? products : products.filter(p => p.category === filter);
+  const filtered =
+    filter === "All" ? products : products.filter((p) => p.category === filter);
 
   return (
     <div>
@@ -24,6 +24,7 @@ export default function ProductList({ products, updateQuantity }) {
             key={product.id}
             product={product}
             updateQuantity={updateQuantity}
+            addToCart={addToCart}
           />
         ))}
       </div>

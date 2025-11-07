@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import ProductList from "./components/ProductList";
 import AddProductForm from "./components/AddProductForm";
+import Cart from "./components/Cart";
 import TotalDisplay from "./components/TotalDisplay";
 import "./App.css";
 
@@ -8,7 +9,7 @@ export default function App() {
   const [products, setProducts] = useState([
     {
       id: 1,
-      image: "https://www.foodandwine.com/thmb/tOseDGpsNj6yUDnb1HQPPVJQ8yc=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/Salted-Chocolate-Sundae-XL-RECIPE0823-9f70ed1a63414093a8ad8deb77c5b92b.jpg",
+      image: "https://izzycooking.com/wp-content/uploads/2021/05/Chocolate-Sundae-683x1024.jpg",
       name: "Chocolate Sundae",
       category: "Sundae",
       price: 120,
@@ -17,7 +18,7 @@ export default function App() {
     },
     {
       id: 2,
-      image: "https://img.freepik.com/premium-photo/vanilla-chocolate-soft-ice-cream-waffled-cone_70216-745.jpg?w=2000",
+      image: "https://c8.alamy.com/comp/A5KJ2A/vanilla-ice-cream-cone-on-white-A5KJ2A.jpg",
       name: "Vanilla Cone",
       category: "Cone",
       price: 60,
@@ -26,7 +27,7 @@ export default function App() {
     },
     {
       id: 3,
-      image: "https://thumbs.dreamstime.com/z/strawberry-ice-cream-scoop-fresh-strawberries-icecream-rustic-background-176599015.jpg",
+      image: "https://sugarfreesprinkles.com/wp-content/uploads/2021/05/keto-strawberry-icecream-10-scaled.jpg",
       name: "Strawberry Scoop",
       category: "Cup",
       price: 90,
@@ -35,18 +36,46 @@ export default function App() {
     },
   ]);
 
-  
-  const productsWithSubtotal = products.map((p) => ({
-    ...p,
-    subtotal: p.price * p.quantity,
-  }));
+  const [cart, setCart] = useState([]);
 
-  const total = productsWithSubtotal.reduce((sum, p) => sum + p.subtotal, 0);
-
-  const addProduct = (newProduct) => {
-    setProducts([...products, { ...newProduct, id: products.length + 1 }]);
+  // Add to Cart
+  const addToCart = (product) => {
+    const existing = cart.find((item) => item.id === product.id);
+    if (existing) {
+      setCart(
+        cart.map((item) =>
+          item.id === product.id
+            ? { ...item, cartQty: item.cartQty + 1 }
+            : item
+        )
+      );
+    } else {
+      setCart([...cart, { ...product, cartQty: 1 }]);
+    }
   };
 
+  // Update Cart Quantity
+  const updateCartQty = (id, change) => {
+    setCart(
+      cart
+        .map((item) =>
+          item.id === id
+            ? { ...item, cartQty: Math.max(item.cartQty + change, 0) }
+            : item
+        )
+        .filter((item) => item.cartQty > 0)
+    );
+  };
+
+  // Compute Totals
+  const totalValue = products.reduce(
+    (sum, p) => sum + p.price * p.quantity,
+    0
+  );
+
+  const cartTotal = cart.reduce((sum, c) => sum + c.price * c.cartQty, 0);
+
+  // Update Product Quantity
   const updateQuantity = (id, change) => {
     setProducts(
       products.map((p) =>
@@ -55,12 +84,22 @@ export default function App() {
     );
   };
 
+  // Add New Product
+  const addProduct = (newProduct) => {
+    setProducts([...products, { ...newProduct, id: products.length + 1 }]);
+  };
+
   return (
     <div className="container">
       <h1>🍦 Ice Cream Product Management</h1>
       <AddProductForm addProduct={addProduct} />
-      <ProductList products={productsWithSubtotal} updateQuantity={updateQuantity} />
-      <TotalDisplay total={total} />
+      <ProductList
+        products={products}
+        updateQuantity={updateQuantity}
+        addToCart={addToCart}
+      />
+      <TotalDisplay total={totalValue} title="Total Value of All Products" />
+      <Cart cart={cart} updateCartQty={updateCartQty} cartTotal={cartTotal} />
     </div>
   );
 }
